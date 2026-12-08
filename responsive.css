@@ -1,1 +1,24 @@
-
+@media (max-width: 600px) {
+  .header { justify-content:flex-start; padding:18px 5%; }
+  .header h1 { font-size:19px; }
+  .header p { font-size:11px; }
+  .brand-mark { width:42px; height:42px; }
+  .container { width:92%; margin:20px auto 32px; }
+  .welcome { padding:28px 18px; }
+  .welcome h2 { font-size:24px; }
+  .stats { gap:8px; }
+  .stat-card { padding:14px 5px; }
+  .stat-card h3 { font-size:22px; }
+  .stat-card p { font-size:11px; }
+  .progress-section, .category-section { padding:16px; }
+  .category-grid { grid-template-columns:1fr; }
+  .question-card { padding:17px; }
+  #question-title { font-size:20px; }
+  .game-header { padding:12px; }
+  .game-header span { font-size:11px; }
+  .game-actions { display:grid; grid-template-columns:1fr; }
+  .game-actions button { width:100%; }
+  #restart-btn, #home-btn { width:100%; margin:6px 0; }
+  .result-stats { gap:6px; }
+  .result-stats strong { font-size:19px; }
+}
