@@ -6,13 +6,16 @@ const Game = {
   sessionWrong: 0,
 
   normalize(value) {
-    return String(value ?? "").trim().toLowerCase()
+    return String(value ?? "")
+      .trim()
+      .toLowerCase()
       .replace(/\s+/g, " ")
       .replace(/;$/, "")
-      .replace(/\s*([=+\-*\/<>!])\s*/g, "$1");
+      .replace(/\s*([=+\-*/<>!])\s*/g, "$1");
   },
 
   start(index = 0) {
+    if (!Array.isArray(QUESTIONS) || QUESTIONS.length === 0) return;
     this.currentIndex = Math.max(0, Math.min(index, QUESTIONS.length - 1));
     this.sessionWrong = 0;
     UI.show("game-screen");
@@ -32,11 +35,14 @@ const Game = {
     UI.el("question-description").textContent = q.description;
     UI.el("question-code").textContent = q.code || "// Tulis kode sesuai instruksi soal.";
     UI.el("code-container").classList.toggle("hidden", !q.code);
-    UI.el("answer-input").value = "";
-    UI.el("answer-input").disabled = false;
-    UI.el("answer-input").placeholder = q.type.includes("Studi kasus")
+
+    const inputEl = UI.el("answer-input");
+    inputEl.value = "";
+    inputEl.disabled = false;
+    inputEl.placeholder = String(q.type || "").includes("Studi kasus")
       ? "Tulis solusi JavaScript kamu di sini..."
       : "Tulis jawaban di sini...";
+
     UI.el("input-help").textContent = "Tekan Periksa Jawaban setelah selesai.";
     UI.el("hint-container").textContent = "";
     UI.el("hint-container").classList.add("hidden");
@@ -46,6 +52,7 @@ const Game = {
     UI.el("check-btn").classList.remove("hidden");
     UI.el("next-btn").classList.add("hidden");
     UI.el("question-progress-fill").style.width = `${((this.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
     this.updateScoreDisplay();
     this.startTimer();
   },
@@ -53,6 +60,8 @@ const Game = {
   checkAnswer() {
     if (this.locked) return;
     const q = QUESTIONS[this.currentIndex];
+    if (!q) return;
+
     const input = UI.el("answer-input").value;
     if (!input.trim()) {
       UI.showFeedback(false, "Jawaban masih kosong. Coba tulis jawaban terlebih dahulu.");
@@ -60,7 +69,8 @@ const Game = {
     }
 
     const normalized = this.normalize(input);
-    const accepted = q.answers.map(answer => this.normalize(answer));
+    const answersList = Array.isArray(q.answers) ? q.answers : [];
+    const accepted = answersList.map((answer) => this.normalize(answer));
     const isCorrect = accepted.includes(normalized);
 
     this.locked = true;
@@ -75,17 +85,23 @@ const Game = {
     } else {
       Score.addWrong();
       this.sessionWrong += 1;
-      UI.showFeedback(false, `Belum tepat. Contoh jawaban: ${q.answers[0]}\n\nPembahasan: ${q.explanation}`);
+      const sampleAnswer = answersList[0] ?? "-";
+      UI.showFeedback(
+        false,
+        `Belum tepat. Contoh jawaban: ${sampleAnswer}<br><br>Pembahasan: ${q.explanation}`
+      );
     }
 
     Storage.save({ ...Score.export(), currentIndex: this.currentIndex });
     this.updateScoreDisplay();
-    UI.el("next-btn").textContent = this.currentIndex === QUESTIONS.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
+    UI.el("next-btn").textContent =
+      this.currentIndex === QUESTIONS.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
     UI.el("next-btn").classList.remove("hidden");
   },
 
   showHint() {
     const q = QUESTIONS[this.currentIndex];
+    if (!q) return;
     UI.el("hint-container").textContent = `Petunjuk: ${q.hint}`;
     UI.el("hint-container").classList.remove("hidden");
     UI.el("hint-btn").disabled = true;
@@ -100,6 +116,7 @@ const Game = {
   },
 
   startTimer() {
+    this.stopTimer();
     this.timerValue = 60;
     UI.el("timer").textContent = `${this.timerValue} detik`;
     this.timerId = setInterval(() => {
@@ -116,7 +133,8 @@ const Game = {
           UI.el("check-btn").classList.add("hidden");
           UI.el("hint-btn").disabled = true;
           UI.el("next-btn").classList.remove("hidden");
-          UI.el("next-btn").textContent = this.currentIndex === QUESTIONS.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
+          UI.el("next-btn").textContent =
+            this.currentIndex === QUESTIONS.length - 1 ? "Lihat Hasil" : "Soal Berikutnya";
           Storage.save({ ...Score.export(), currentIndex: this.currentIndex });
           this.updateScoreDisplay();
         }
@@ -125,8 +143,10 @@ const Game = {
   },
 
   stopTimer() {
-    if (this.timerId) clearInterval(this.timerId);
-    this.timerId = null;
+    if (this.timerId) {
+      clearInterval(this.timerId);
+      this.timerId = null;
+    }
   },
 
   updateScoreDisplay() {
@@ -159,4 +179,3 @@ const Game = {
     this.start(0);
   }
 };
-
